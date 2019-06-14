@@ -28,5 +28,92 @@ SECURITY_USER_NAME: 2e7xxxxxxcbd8ac52
 SECURITY_USER_PASSWORD: QR-9xxxxxxxxxxxxxxxxxxhU
 ...
 ```
-Once the file has been filled out run `kubectl apply -f secret.yml`
+Once the file has been filled out run `kubectl apply -f secret.yml`. We can fetch the secret like so:
+```
+ $ kubectl describe secret ecs-broker
+Name:         ecs-broker
+Namespace:    default
+Labels:       <none>
+Annotations:
+Type:         Opaque
+
+Data
+====
+password:  32 bytes
+username:  16 bytes
+```
+
+With the secret created we can now register the remote service broker like so:
+```
+svcat register ecs-broker --url http://<remote address> --scope cluster --basic-secret ecs-broker
+```
+And we can see our available services with:
+```
+ $ svcat marketplace
+       CLASS          PLANS                      DESCRIPTION
++-----------------+-----------+-----------------------------------------------+
+  ecs-bucket        unlimited   Dell EMC ECS private object storage bucket
+                    5gb
+  ecs-file-bucket   5gb         Dell EMC ECS private object storage bucket
+                                with file support
+                    unlimited
+```
+
+Binding Information
+Now that we can provision buckets we'll want to do just that with `svcat provision svcat-bucket --class ecs-bucket --plan 5gb`
+
+We can see our bucket with:
+```
+ $ svcat get instance svcat-bucket -o yaml
+metadata:
+  creationTimestamp: 2019-06-14T16:38:56Z
+  finalizers:
+  - kubernetes-incubator/service-catalog
+  generation: 1
+  name: svcat-bucket
+  namespace: default
+  resourceVersion: "2562"
+  selfLink: /apis/servicecatalog.k8s.io/v1beta1/namespaces/default/serviceinstances/svcat-bucket
+  uid: e718139c-8ec2-11e9-acfe-0242ac110005
+spec:
+  clusterServiceClassExternalName: ecs-bucket
+  clusterServiceClassRef:
+    name: 56871ea4-0316-46ad-9343-edfc29bfee27
+  clusterServicePlanExternalName: 5gb
+  clusterServicePlanRef:
+    name: d4034aff-224d-4176-8294-877c9affd8d4
+  externalID: e7180537-8ec2-11e9-acfe-0242ac110005
+  parameters: {}
+  updateRequests: 0
+  userInfo:
+    groups:
+    - system:masters
+    - system:authenticated
+    uid: ""
+    username: minikube-user
+status:
+  asyncOpInProgress: false
+  conditions:
+  - lastTransitionTime: 2019-06-14T16:39:06Z
+    message: The instance was provisioned successfully
+    reason: ProvisionedSuccessfully
+    status: "True"
+    type: Ready
+  deprovisionStatus: Required
+  externalProperties:
+    clusterServicePlanExternalID: d4034aff-224d-4176-8294-877c9affd8d4
+    clusterServicePlanExternalName: 5gb
+    userInfo:
+      groups:
+      - system:masters
+      - system:authenticated
+      uid: ""
+      username: minikube-user
+  observedGeneration: 1
+  orphanMitigationInProgress: false
+  provisionStatus: Provisioned
+  reconciledGeneration: 1
+```
+
+
 
