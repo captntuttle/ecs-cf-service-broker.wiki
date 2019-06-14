@@ -170,5 +170,4 @@ The values are base64 encoded so to get them in plain text we simply decode them
 ```
 echo 'MTMxMTE4NjcwMzckOTEwNmY4LThlYzYtMTFlOS1hY2ZlLTAyNDJhYzExMDAwNQ==' | base64 --decode
 ```
-
-
+For the sake of this guide, we are not going to implement this binding with an app, however, with the credentials returned and decoded, you can easily plug them into your favorite bucket browser and upload/download objects! 
