@@ -114,6 +114,61 @@ status:
   provisionStatus: Provisioned
   reconciledGeneration: 1
 ```
+However, we still do not have bucket credentials. In order to get credentials we must create a binding like so: 
+```
+svcat bind svcat-bucket --name svcat-bucket-binding --secret-name svcat-bucket-binding-secret
+```
+When successful we can see the binding with:
+```
+ $ svcat describe binding svcat-bucket-binding
+  Name:        svcat-bucket-binding
+  Namespace:   default
+  Status:      Ready - Injected bind result @ 2019-06-14 17:02:34 +0000 UTC
+  Secret:      svcat-bucket-binding-secret
+  Instance:    svcat-bucket
 
+Parameters:
+  No parameters defined
+
+Secret Data:
+  accessKey           55 bytes
+  bucket              55 bytes
+  endpoint            31 bytes
+  path-style-access   4 bytes
+  s3Url               184 bytes
+  secretKey           40 bytes
+```
+Or, in order to get non-redacted credentials:
+```
+ $ kubectl get secret svcat-bucket-binding-secret -o yaml
+apiVersion: v1
+data:
+  accessKey: MTMxMTE4NjcwMzckOTEwNmY4LThlYzYtMTFlOS1hY2ZlLTAyNDJhYzExMDAwNQ==
+  bucket: MTMxMTE4NjcwMzc1OTM2ODM5S1hY2ZlLTAyNDJhYzExMDAwNQ==
+  endpoint: aHR0cHM6Ly9vYmplY3QuZWNLmNvbQ==
+  path-style-access: dHJ1ZQ==
+  s3Url: aHR0cHM6Ly8xMzExMTg2NzAzNzU5MI0MmFjMTEwMDA1OmtqOUVaUkYxT0syQkY2R3ZWVmFqRUIzVE5yejZCU2l3bldPMmx4eXdAb2JqZWN0LmVjc3Rlc3Rkcml2ZS5jb20vMTMxMTE4NjcwMzc1OTM2ODM5LWU3MTgwNTM3LThlYzItMTFlOS1hY2ZlLTAyNDJhYzExMDAwNQ==
+  secretKey: a2o5RVpSRjFPSzJCRjZHdnJ6NkJTaXduV08ybHh5dw==
+kind: Secret
+metadata:
+  creationTimestamp: 2019-06-14T17:02:34Z
+  name: svcat-bucket-binding-secret
+  namespace: default
+  ownerReferences:
+  - apiVersion: servicecatalog.k8s.io/v1beta1
+    blockOwnerDeletion: true
+    controller: true
+    kind: ServiceBinding
+    name: svcat-bucket-binding
+    uid: 2d9120cc-8ec6-11e9-acfe-0242ac110005
+  resourceVersion: "1106234"
+  selfLink: /api/v1/namespaces/default/secrets/svcat-bucket-binding-secret
+  uid: 345e6788-8ec6-11e9-946d-080027c6cee5
+type: Opaque
+```
+The values are base64 encoded so to get them in plain text we simply decode them with something like 
+```
+echo 'MTMxMTE4NjcwMzckOTEwNmY4LThlYzYtMTFlOS1hY2ZlLTAyNDJhYzExMDAwNQ==' | base64 --decode
+```
 
 
